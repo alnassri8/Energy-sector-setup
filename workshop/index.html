@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقييم ورشة: التدريب على نظام وصول</title>
+<style>
+  :root{ --ink:#0a1b2e; --gold:#c9a227; --accent:#2563a8; --line:#dde3ea; --muted:#5b6775; --bg:#f2f5f8; --ok:#1f7a4d; --err:#b42318; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:"SF Arabic","Segoe UI","Tahoma","Noto Sans Arabic",sans-serif; font-size:16px; line-height:1.7; }
+  header{ background:var(--ink); border-bottom:4px solid var(--gold); color:#fff; padding:20px 18px 22px; text-align:center; }
+  header img{ height:52px; max-width:80%; }
+  header .dept{ font-size:13px; color:#cfd8e3; margin-top:8px; }
+  header h1{ font-size:21px; margin:6px 0 0; line-height:1.5; }
+  header h1 span{ color:#e3c66b; }
+  main{ max-width:640px; margin:0 auto; padding:16px 14px 40px; }
+  .intro{ font-size:14.5px; color:var(--muted); margin:4px 2px 14px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .card h2{ font-size:16px; margin:0 0 10px; color:var(--accent); }
+  label.f{ display:block; font-weight:700; font-size:14.5px; margin:10px 0 5px; }
+  input[type=text], textarea{ width:100%; border:1.5px solid var(--line); border-radius:9px; padding:10px 12px; font:inherit; font-size:15px; background:#fbfcfd; }
+  input[type=text]:focus, textarea:focus{ outline:none; border-color:var(--accent); background:#fff; }
+  textarea{ min-height:84px; resize:vertical; }
+  .q{ padding:12px 0; border-top:1px solid #eef1f4; }
+  .q:first-of-type{ border-top:none; padding-top:2px; }
+  .q .t{ font-weight:700; font-size:15px; margin-bottom:8px; }
+  .q .t b{ color:var(--err); font-weight:700; }
+  .scale{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .scale label, .opts label{ display:flex; align-items:center; justify-content:center; text-align:center; border:1.5px solid var(--line); border-radius:9px; padding:9px 4px; font-size:13px; font-weight:600; cursor:pointer; user-select:none; min-height:44px; background:#fbfcfd; }
+  .scale input, .opts input, .stars input{ position:absolute; opacity:0; pointer-events:none; }
+  .scale input:checked + span, .opts input:checked + span{ color:#fff; }
+  .scale label:has(input:checked), .opts label:has(input:checked){ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .scale input:focus-visible + span, .opts input:focus-visible + span{ outline:2px solid var(--gold); outline-offset:3px; }
+  .opts{ display:grid; gap:7px; }
+  .opts label{ justify-content:flex-start; padding:10px 12px; font-size:14px; }
+  .stars{ display:flex; flex-direction:row-reverse; justify-content:center; gap:6px; }
+  .stars label{ font-size:38px; line-height:1; color:#cfd6de; cursor:pointer; padding:2px; }
+  .stars label:hover, .stars label:hover ~ label, .stars input:checked ~ label{ color:var(--gold); }
+  .stars input:focus-visible + label{ outline:2px solid var(--accent); border-radius:6px; }
+  .q.missing .t{ color:var(--err); }
+  .q.missing{ background:#fff6f5; border-radius:8px; padding-inline:8px; }
+  button{ width:100%; border:none; border-radius:11px; background:var(--ink); color:#fff; font:inherit; font-size:17px; font-weight:700; padding:14px; cursor:pointer; margin-top:4px; }
+  button:disabled{ opacity:.6; cursor:default; }
+  .msg{ margin-top:10px; font-size:14px; text-align:center; min-height:1.4em; }
+  .msg.err{ color:var(--err); }
+  .done{ display:none; text-align:center; padding:34px 18px; }
+  .done .ic{ width:68px; height:68px; border-radius:50%; background:var(--ok); color:#fff; font-size:38px; line-height:68px; margin:0 auto 12px; }
+  .done h2{ margin:0 0 6px; color:var(--ok); }
+  .hp{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  footer{ text-align:center; color:#8a95a1; font-size:12px; padding:0 0 26px; }
+  @media (max-width:380px){ .scale label{ font-size:11.5px; padding:8px 2px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="جامعة السلطان قابوس">
+  <div class="dept">دائرة الشؤون المالية</div>
+  <h1>استبانة تقييم ورشة<br><span>التدريب على نظام وصول</span></h1>
+</header>
+
+<main>
+  <form id="f" novalidate>
+    <p class="intro">نشكر حضوركم. رأيكم يساعدنا على تطوير الورش القادمة، ولن يستغرق التقييم أكثر من دقيقتين.</p>
+
+    <div class="card">
+      <h2>بيانات المشارك (اختياري)</h2>
+      <label class="f" for="name">الاسم</label>
+      <input type="text" id="name" name="الاسم" autocomplete="name" maxlength="120">
+      <label class="f" for="dept">القسم / الجهة</label>
+      <input type="text" id="dept" name="القسم / الجهة" maxlength="160">
+    </div>
+
+    <div class="card">
+      <h2>تقييم الورشة</h2>
+      <div id="likert"></div>
+    </div>
+
+    <div class="card">
+      <div class="q" data-req="1" data-name="القدرة على استخدام النظام بعد الورشة">
+        <div class="t">بعد الورشة، أستطيع استخدام نظام وصول: <b>*</b></div>
+        <div class="opts">
+          <label><input type="radio" name="ability" value="بشكل مستقل"><span>بشكل مستقل</span></label>
+          <label><input type="radio" name="ability" value="بمساعدة بسيطة"><span>بمساعدة بسيطة</span></label>
+          <label><input type="radio" name="ability" value="أحتاج تدريباً إضافياً"><span>أحتاج تدريباً إضافياً</span></label>
+        </div>
+      </div>
+      <div class="q" data-req="1" data-name="التقييم العام">
+        <div class="t" style="text-align:center;">التقييم العام للورشة <b>*</b></div>
+        <div class="stars" role="radiogroup" aria-label="التقييم العام">
+          <input type="radio" id="s5" name="overall" value="5"><label for="s5" title="5 من 5">★</label>
+          <input type="radio" id="s4" name="overall" value="4"><label for="s4" title="4 من 5">★</label>
+          <input type="radio" id="s3" name="overall" value="3"><label for="s3" title="3 من 5">★</label>
+          <input type="radio" id="s2" name="overall" value="2"><label for="s2" title="2 من 5">★</label>
+          <input type="radio" id="s1" name="overall" value="1"><label for="s1" title="1 من 5">★</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="f" for="best" style="margin-top:0;">أكثر ما استفدت منه في الورشة</label>
+      <textarea id="best" name="أكثر ما استفدت منه" maxlength="2000"></textarea>
+      <label class="f" for="sugg">مقترحات للتحسين أو مواضيع لورش قادمة</label>
+      <textarea id="sugg" name="المقترحات" maxlength="2000"></textarea>
+    </div>
+
+    <div class="hp" aria-hidden="true"><input type="text" id="hp" tabindex="-1" autocomplete="off"></div>
+    <button type="submit" id="send">إرسال التقييم</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <div class="done card" id="done">
+    <div class="ic">✓</div>
+    <h2>تم إرسال تقييمك</h2>
+    <p>شكراً لمشاركتك في ورشة التدريب على نظام وصول.</p>
+  </div>
+</main>
+<footer>دائرة الشؤون المالية — جامعة السلطان قابوس</footer>
+
+<script>
+const ENDPOINT = 'https://formsubmit.co/ajax/ummali@squ.edu.om';
+const ITEMS = [
+  'وضوح أهداف الورشة',
+  'ملاءمة المحتوى لطبيعة العمل',
+  'أسلوب المدرّب في الشرح والعرض',
+  'التطبيق العملي على نظام وصول',
+  'كفاية الوقت المخصص',
+  'التنظيم والتجهيزات',
+  'الاستفادة العامة من الورشة'
+];
+const LEVELS = ['ممتاز','جيد جداً','جيد','مقبول','ضعيف'];
+
+const likert = document.getElementById('likert');
+ITEMS.forEach((label, i) => {
+  const q = document.createElement('div');
+  q.className = 'q'; q.dataset.req = '1'; q.dataset.name = label;
+  const t = document.createElement('div'); t.className = 't';
+  t.textContent = (i+1) + '. ' + label + ' ';
+  const star = document.createElement('b'); star.textContent = '*'; t.appendChild(star);
+  const sc = document.createElement('div'); sc.className = 'scale';
+  LEVELS.forEach(lv => {
+    const l = document.createElement('label');
+    const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'l' + i; inp.value = lv;
+    const sp = document.createElement('span'); sp.textContent = lv;
+    l.appendChild(inp); l.appendChild(sp); sc.appendChild(l);
+  });
+  q.appendChild(t); q.appendChild(sc); likert.appendChild(q);
+});
+
+const form = document.getElementById('f'), btn = document.getElementById('send'), msg = document.getElementById('msg');
+form.addEventListener('change', e => { const q = e.target.closest('.q'); if(q) q.classList.remove('missing'); });
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  msg.className = 'msg'; msg.textContent = '';
+  if(document.getElementById('hp').value) return;
+
+  let firstMissing = null;
+  document.querySelectorAll('.q[data-req]').forEach(q => {
+    const ok = q.querySelector('input[type=radio]:checked');
+    q.classList.toggle('missing', !ok);
+    if(!ok && !firstMissing) firstMissing = q;
+  });
+  if(firstMissing){
+    msg.className = 'msg err'; msg.textContent = 'الرجاء الإجابة على الأسئلة المميزة بـ *';
+    firstMissing.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  const val = id => document.getElementById(id).value.trim();
+  const data = {
+    '_subject': 'تقييم ورشة التدريب على نظام وصول',
+    '_template': 'table',
+    '_captcha': 'false',
+    'الاسم': val('name') || '—',
+    'القسم / الجهة': val('dept') || '—'
+  };
+  ITEMS.forEach((label, i) => { data[(i+1) + '. ' + label] = form.querySelector('input[name="l'+i+'"]:checked').value; });
+  data['القدرة على استخدام النظام'] = form.querySelector('input[name="ability"]:checked').value;
+  data['التقييم العام (من 5)'] = form.querySelector('input[name="overall"]:checked').value + ' / 5';
+  data['أكثر ما استفدت منه'] = val('best') || '—';
+  data['المقترحات'] = val('sugg') || '—';
+
+  btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+  try{
+    const res = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(data) });
+    const out = await res.json().catch(() => ({}));
+    if(!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
+    form.style.display = 'none';
+    document.getElementById('done').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }catch(err){
+    btn.disabled = false; btn.textContent = 'إرسال التقييم';
+    msg.className = 'msg err'; msg.textContent = 'تعذّر الإرسال، تأكد من الاتصال بالإنترنت وحاول مرة أخرى.';
+  }
+});
+</script>
+</body>
+</html>
