@@ -567,7 +567,7 @@ function checkQuiz(){
 /* ================= Training Plan (قالب ثابت لكل الأقسام) ================= */
 const TP_KEY = 'squ_fin_training_plans_v2';
 const EMP_MGMT = 'اللقاء مع الإدارة';
-const EMP_TEAMS = ['لجنة المخاطر', 'لجنة الخطة التشغيلية'];
+const EMP_TEAMS = ['لجنة المخاطر', 'لجنة الخطة التشغيلية', 'لجنة التدريب'];
 const EMP_MEETINGS = [EMP_MGMT].concat(EMP_TEAMS);
 const TP_ORDER = [EMP_MGMT].concat(ROTATION_SECTIONS, EMP_TEAMS);
 const TP_RENAME = { 'مقابلة مع الإدارة': [EMP_MGMT], 'المقابلة مع الإدارة': [EMP_MGMT], 'مقابلة مع فريق المخاطر': [EMP_TEAMS[0]], 'مقابلة مع فريق الخطة التشغيلية': [EMP_TEAMS[1]], 'مقابلة مع فريق المخاطر وفريق الخطة التشغيلية': EMP_TEAMS, 'فريق المخاطر': [EMP_TEAMS[0]], 'فريق الخطة التشغيلية': [EMP_TEAMS[1]] };
@@ -587,6 +587,8 @@ function tpGet(){
     }
     if(Array.isArray(p.rows)) p.rows.sort((a,b) => pos(a.section) - pos(b.section));
     if(p.type === 'employee' && Array.isArray(p.rows)){
+      EMP_TEAMS.forEach(t => { if(!p.rows.some(r => r.section === t)) p.rows.push({section:t, date:'', days:'', notes:''}); });
+      p.rows.sort((a,b) => pos(a.section) - pos(b.section));
       const d = (p.rows.find(r => EMP_TEAMS.includes(r.section) && r.date)||{}).date || '';
       p.rows.forEach(r => { if(EMP_TEAMS.includes(r.section)) r.date = d; });
     }
@@ -599,7 +601,7 @@ function tpSet(list){ localStorage.setItem(TP_KEY, JSON.stringify(list)); }
 function renderTrainPlanList(){
   const list = tpGet();
   main.innerHTML = `
-    <div class="org-note">قالب خطة تدريب ثابت يضم جميع أقسام الدائرة الأربعة عشر مسبقاً — فقط عبّئ التاريخ وعدد الأيام لكل قسم. <strong>خطة الموظف الجديد</strong> تبدأ باللقاء مع الإدارة، ثم جدول التدريب في الأقسام، ثم جدول اللجان (لجنة المخاطر ولجنة الخطة التشغيلية بتاريخ واحد)، و<strong>خطة المتدربين</strong> للأقسام فقط وتقبل متدرباً واحداً أو أكثر.</div>
+    <div class="org-note">قالب خطة تدريب ثابت يضم جميع أقسام الدائرة الأربعة عشر مسبقاً — فقط عبّئ التاريخ وعدد الأيام لكل قسم. <strong>خطة الموظف الجديد</strong> تبدأ باللقاء مع الإدارة، ثم جدول التدريب في الأقسام، ثم جدول اللجان (لجنة المخاطر ولجنة الخطة التشغيلية ولجنة التدريب بتاريخ واحد)، و<strong>خطة المتدربين</strong> للأقسام فقط وتقبل متدرباً واحداً أو أكثر.</div>
     <div class="toolbar">
       <button class="btn primary" onclick="tpNewPlan('employee')">👤 خطة تدريب موظف جديد</button>
       <button class="btn primary" onclick="tpNewPlan('trainees')">👥 خطة تدريب متدربين</button>
@@ -723,7 +725,7 @@ function tpTableHtml(plan, pick, firstCol, title, sharedDate){
               <td>${++n}</td>
               <td>${tpEsc(r.section)}</td>
               ${sharedDate
-                ? (n === 1 ? `<td rowspan="${picked.length}" style="vertical-align:middle;"><input type="date" value="${shared}" onchange="tpUpdateTeamDate(this.value)" style="border:1px solid var(--line); border-radius:5px; padding:4px 6px; font-size:11.5px; width:130px;"><div style="font-size:11px; color:var(--muted); margin-top:3px;">تاريخ واحد للجنتين</div></td>` : '')
+                ? (n === 1 ? `<td rowspan="${picked.length}" style="vertical-align:middle;"><input type="date" value="${shared}" onchange="tpUpdateTeamDate(this.value)" style="border:1px solid var(--line); border-radius:5px; padding:4px 6px; font-size:11.5px; width:130px;"><div style="font-size:11px; color:var(--muted); margin-top:3px;">تاريخ واحد لجميع اللجان</div></td>` : '')
                 : `<td><input type="date" value="${r.date}" onchange="tpUpdateRow(${i}, 'date', this.value)" style="border:1px solid var(--line); border-radius:5px; padding:4px 6px; font-size:11.5px; width:130px;"></td>`}
               <td><input type="number" min="0" value="${r.days}" onchange="tpUpdateRow(${i}, 'days', this.value)" style="border:1px solid var(--line); border-radius:5px; padding:4px 6px; font-size:11.5px; width:60px;"></td>
               <td><input type="text" value="${tpEsc(r.notes||'')}" onchange="tpUpdateRow(${i}, 'notes', this.value)" style="border:1px solid var(--line); border-radius:5px; padding:4px 6px; font-size:11.5px; width:100%;"></td>
