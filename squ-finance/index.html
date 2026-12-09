@@ -44,10 +44,11 @@
   .search-box input{ flex:1; border:none; padding:9px 12px; font-size:13.5px; font-family:inherit; outline:none; background:transparent; color:var(--ink); }
   .search-box button{ background:var(--accent); border:none; border-radius:7px; padding:0 15px; font-weight:700; cursor:pointer; color:#fff; font-family:inherit; font-size:12.5px; }
 
-  .tabs{ display:flex; gap:6px; margin-top:11px; overflow-x:auto; scrollbar-width:none; }
+  .tabs{ display:flex; flex-wrap:wrap; gap:6px; margin-top:11px; overflow:visible; }
+  .tabs .tab{ flex:1 1 auto; text-align:center; padding:6px 7px; }
   .tabs::-webkit-scrollbar{ display:none; }
-  .tab{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15); color:#dde6ec; font-size:10.5px; padding:6px 11px; border-radius:7px; cursor:pointer; font-family:inherit; white-space:nowrap; flex-shrink:0; }
-  .tab.active{ background:var(--tab-color, var(--accent)); color:#fff; border-color:var(--tab-color, var(--accent)); font-weight:700; }
+  .tab{ font-weight:600; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15); color:#dde6ec; font-size:10.5px; padding:6px 11px; border-radius:7px; cursor:pointer; font-family:inherit; white-space:nowrap; flex-shrink:0; }
+  .tab.active{ background:var(--tab-color, var(--accent)); color:#fff; border-color:var(--tab-color, var(--accent)); box-shadow:0 0 0 1px rgba(255,255,255,.35) inset; }
 
   main{ flex:1; max-width:1000px; width:100%; margin:0 auto; padding:16px 18px 40px; overflow-y:auto; }
 
@@ -879,7 +880,7 @@ function evListHtml(){
         <div class="eval-card${e.draft ? ' is-draft' : ''}">
           <div class="meta"><span><span class="ev-kind">${evKind(e).badge}</span> <strong>${pdfEsc(e.traineeName) || 'بدون اسم'}</strong>${e.dept ? ' — '+pdfEsc(e.dept) : ''}</span>${e.draft
             ? `<span class="score-badge draft">مسودة — ${Object.keys(e.ratings||{}).length} من ${EVAL_CRITERIA.length} معايير</span>`
-            : `<span class="score-badge">${e.total} / ${EVAL_CRITERIA.length*5}</span>`}</div>
+            : `<span class="score-badge">مكتمل</span>`}</div>
           <div class="meta"><span>المقيِّم: ${pdfEsc(e.evaluatorName) || '—'}</span><span>التاريخ: ${e.date || '—'}</span></div>
           <div class="toolbar" style="margin-top:10px;">
             ${e.draft
@@ -1070,7 +1071,6 @@ function evBuildPrintHtml(e){
       <thead><tr><th style="width:34px;">#</th><th>المعيار</th><th style="width:170px;">التقييم (1 – 5)</th></tr></thead>
       <tbody>${EVAL_CRITERIA.map((c,i) => `<tr><td class="c">${i+1}</td><td>${pdfEsc(c.label)}</td><td class="c">${[1,2,3,4,5].map(n => `<span class="pdf-box${r[c.key]===n?' on':''}">${n}</span>`).join('')}</td></tr>`).join('')}</tbody>
     </table>
-    <p><strong>المجموع: </strong>${total!=='' ? `${total} / ${EVAL_CRITERIA.length*5}` : `<span class="pdf-line" style="min-width:60px;"></span> / ${EVAL_CRITERIA.length*5}`}</p>
     <p style="margin-bottom:4px;"><strong>ملاحظات عامة:</strong></p>
     <div class="pdf-notes">${pdfEsc(e.comments)}</div>
     <div class="pdf-sign"><div>توقيع المقيِّم</div></div>
@@ -1089,14 +1089,14 @@ function evPdfCurrent(){
 function evEmail(id){
   const e = evGet().find(x => x.id === id); if(!e) return;
   const lines = EVAL_CRITERIA.map(c => `${c.label}: ${e.ratings[c.key]||'-'}/5`).join('%0D%0A');
-  const body = `تقييم: ${e.traineeName} - ${e.dept}%0D%0Aالمقيّم: ${e.evaluatorName} - ${e.date}%0D%0A%0D%0A${lines}%0D%0A%0D%0Aالمجموع: ${e.total}/${EVAL_CRITERIA.length*5}%0D%0Aملاحظات: ${e.comments||'لا توجد'}`;
+  const body = `تقييم: ${e.traineeName} - ${e.dept}%0D%0Aالمقيّم: ${e.evaluatorName} - ${e.date}%0D%0A%0D%0A${lines}%0D%0A%0D%0Aملاحظات: ${e.comments||'لا توجد'}`;
   window.location.href = `mailto:?subject=${encodeURIComponent(evKind(e).short+' - '+e.traineeName)}&body=${body}`;
 }
 function evExportCSV(){
   const list = evGet().filter(e => !e.draft);
   if(!list.length){ alert('لا توجد بيانات لتصديرها.'); return; }
-  const header = 'الاسم,القسم,المقيّم,التاريخ,المجموع,ملاحظات\n';
-  const rows = list.map(e => [e.traineeName, e.dept, e.evaluatorName, e.date, e.total, (e.comments||'').replace(/,/g,' ')].join(',')).join('\n');
+  const header = 'الاسم,القسم,المقيّم,التاريخ,ملاحظات\n';
+  const rows = list.map(e => [e.traineeName, e.dept, e.evaluatorName, e.date, (e.comments||'').replace(/,/g,' ')].join(',')).join('\n');
   const blob = new Blob(['\uFEFF' + header + rows], {type:'text/csv;charset=utf-8;'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
